@@ -201,7 +201,11 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    if (!/vercel\.app$/i.test(window.location.hostname)) {
+      document.write('<script src="/socket.io/socket.io.js"><\/script>');
+    }
+  </script>
   <script src="/js/audioAlert.js"></script>
   <script src="/js/stationApp.js"></script>
   <script src="/js/dashboardSwitcher.js"></script>

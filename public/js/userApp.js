@@ -2009,6 +2009,15 @@ function initFormAndModals() {
 function handleSubmissionSuccess(incident) {
   if (window.emergencyAudio) window.emergencyAudio.playDispatchChime();
 
+  // Instant same-browser cross-iframe sync (ensures Demo Split-View syncs in 0ms on localhost & Vercel)
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const bc = new BroadcastChannel('forestguard_live_sync');
+      bc.postMessage({ type: 'NEW_FIRE_ALERT', incident });
+      bc.close();
+    }
+  } catch (e) {}
+
   myReports.unshift(incident);
   localStorage.setItem('FG_MY_REPORTS', JSON.stringify(myReports));
 

@@ -25,65 +25,64 @@
 <body class="bg-[#030712] text-slate-100 h-screen flex flex-col">
 
   <!-- Top Global Demo Control Header -->
-  <header class="h-14 bg-[#070e1c] border-b border-slate-800 px-4 flex items-center justify-between shrink-0 z-50">
-    <div class="flex items-center gap-3">
-      <div class="flex items-center gap-2">
-        <span class="text-2xl filter drop-shadow-[0_0_8px_#f97316]">🌲🔥</span>
-        <div>
-          <div class="text-sm sm:text-base font-black tracking-wider text-white flex items-center gap-1.5">
-            <span>ForestGuard-AI</span>
-            <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-orange-950 border border-orange-500/80 text-orange-400 uppercase">
-              PORT 8119 UNIFIED DEMO
-            </span>
-          </div>
-          <div class="text-[10px] text-slate-400 font-mono hidden sm:flex items-center gap-2">
-            <span>ISOLATED ENGINE</span>
-            <span>•</span>
-            <span class="text-emerald-400 font-bold">● SINGLE CANONICAL TEST CASE: BANDIPUR FOREST</span>
-          </div>
+  <header class="min-h-[56px] bg-[#070e1c] border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-50">
+    <!-- Brand -->
+    <div class="flex items-center gap-2 shrink-0">
+      <span class="text-xl sm:text-2xl filter drop-shadow-[0_0_8px_#f97316] select-none">🌲🔥</span>
+      <div class="leading-tight">
+        <div class="text-sm font-black tracking-wider text-white flex items-center gap-1.5 whitespace-nowrap">
+          <span>ForestGuard-AI</span>
+          <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-orange-950 border border-orange-500/80 text-orange-400 uppercase whitespace-nowrap">
+            LIVE DEMO • 8119
+          </span>
+        </div>
+        <div class="text-[10px] text-slate-400 font-mono hidden 2xl:flex items-center gap-1.5 whitespace-nowrap">
+          <span>ISOLATED ENGINE</span>
+          <span>•</span>
+          <span class="text-emerald-400 font-bold">● BANDIPUR CANONICAL SECTOR</span>
         </div>
       </div>
     </div>
 
     <!-- Mode Switcher Tabs (Split View, Citizen Only, Admin Only) -->
-    <div class="flex items-center bg-[#030712] p-1 rounded-xl border border-slate-800">
-      <button id="btnViewSplit" class="demo-tab-btn px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center gap-1.5 bg-orange-600 text-white shadow-md">
-        <span>🔀</span> <span class="hidden sm:inline">Dual Split-View</span><span class="sm:hidden">Split</span>
+    <div class="h-9 flex items-center bg-[#030712] p-1 rounded-xl border border-slate-800 shrink-0 gap-1">
+      <button id="btnViewSplit" class="demo-tab-btn h-7 px-2.5 rounded-lg text-xs font-black transition flex items-center gap-1 bg-orange-600 text-white shadow-md whitespace-nowrap">
+        <span>🔀</span> <span class="hidden sm:inline">Split View</span><span class="sm:hidden">Split</span>
       </button>
-      <button id="btnViewUser" class="demo-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1.5">
-        <span>👤</span> <span class="hidden sm:inline">Citizen Dashboard</span><span class="sm:hidden">Citizen</span>
+      <button id="btnViewUser" class="demo-tab-btn h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1 whitespace-nowrap">
+        <span>👤</span> <span class="hidden sm:inline">Citizen</span>
       </button>
-      <button id="btnViewAdmin" class="demo-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1.5">
-        <span>🚨</span> <span class="hidden sm:inline">Admin Command</span><span class="sm:hidden">Admin</span>
+      <button id="btnViewAdmin" class="demo-tab-btn h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1 whitespace-nowrap">
+        <span>🚨</span> <span class="hidden sm:inline">Admin</span>
       </button>
     </div>
 
     <!-- Persona & External Links -->
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 min-w-0 overflow-x-auto">
       <!-- View Mode Mini Switcher: Desktop (Default) | Mobile Platform -->
-      <div id="viewModeMiniSwitcher" class="view-mode-toggle-group flex items-center bg-[#050b17] p-0.5 rounded-xl border border-slate-700/80 shadow-md" title="Toggle between Desktop Mode (Default) and Mobile Mode">
-        <button id="btnSetDesktopMode" type="button" class="view-mode-toggle-btn active-mode px-2 sm:px-2.5 py-1 rounded-lg text-xs font-black transition-all flex items-center gap-1 cursor-pointer bg-sky-600 text-white shadow-sm ring-1 ring-sky-400/50" title="Default Desktop Mode">
-          <span>💻</span> <span class="hidden sm:inline">Desktop</span>
+      <div id="viewModeMiniSwitcher" class="view-mode-toggle-group h-9 flex items-center bg-[#050b17] p-1 rounded-xl border border-slate-700/80 shadow-md shrink-0 gap-1" title="Toggle between Desktop Mode (Default) and Mobile Mode">
+        <button id="btnSetDesktopMode" type="button" class="view-mode-toggle-btn active-mode h-7 px-2 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-1 cursor-pointer bg-sky-600 text-white shadow-sm ring-1 ring-sky-400/50 whitespace-nowrap" title="Default Desktop Mode">
+          <span>💻</span> <span class="hidden lg:inline">Desktop</span>
         </button>
-        <button id="btnSetMobileMode" type="button" class="view-mode-toggle-btn px-2 sm:px-2.5 py-1 rounded-lg text-xs font-black transition-all flex items-center gap-1 cursor-pointer text-slate-400 hover:text-white" title="Dedicated Mobile Mode (Smartphone UI with bottom navigation)">
-          <span>📱</span> <span class="hidden sm:inline">Mobile</span>
+        <button id="btnSetMobileMode" type="button" class="view-mode-toggle-btn h-7 px-2 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-1 cursor-pointer text-slate-400 hover:text-white whitespace-nowrap" title="Dedicated Mobile Mode (Smartphone UI with bottom navigation)">
+          <span>📱</span> <span class="hidden lg:inline">Mobile</span>
         </button>
       </div>
 
       <!-- Direct Switch Links -->
-      <a href="/index.html" data-switch-to="home" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition flex items-center gap-1" title="Return to Landing Page">
-        <span>🏠 Home</span>
+      <a href="/index.html" data-switch-to="home" class="h-9 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition flex items-center gap-1 shrink-0 whitespace-nowrap" title="Return to Landing Page">
+        <span>🏠</span> <span class="hidden md:inline">Home</span>
       </a>
-      <a href="/user.html" data-switch-to="user" class="px-3 py-1 rounded-lg bg-orange-950/80 hover:bg-orange-800 text-orange-300 hover:text-white text-xs font-black border border-orange-600/80 transition flex items-center gap-1 shadow-sm" title="Open Full Standalone Citizen Dashboard">
-        <span>👤 Full Citizen Dashboard ➔</span>
+      <a href="/user.html" data-switch-to="user" class="h-9 px-2.5 rounded-lg bg-orange-950/80 hover:bg-orange-800 text-orange-300 hover:text-white text-xs font-black border border-orange-600/80 transition flex items-center gap-1 shadow-sm shrink-0 whitespace-nowrap" title="Open Full Standalone Citizen Dashboard">
+        <span>👤</span> <span class="hidden xl:inline">Full </span><span>Citizen ➔</span>
       </a>
-      <a href="/admin.html" data-switch-to="admin" class="px-3 py-1 rounded-lg bg-red-950/80 hover:bg-red-800 text-red-300 hover:text-white text-xs font-black border border-red-600/80 transition flex items-center gap-1 shadow-sm" title="Open Full Standalone Admin Command Center">
-        <span>🚨 Full Admin Command ➔</span>
+      <a href="/admin.html" data-switch-to="admin" class="h-9 px-2.5 rounded-lg bg-red-950/80 hover:bg-red-800 text-red-300 hover:text-white text-xs font-black border border-red-600/80 transition flex items-center gap-1 shadow-sm shrink-0 whitespace-nowrap" title="Open Full Standalone Admin Command Center">
+        <span>🚨</span> <span class="hidden xl:inline">Full </span><span>Admin ➔</span>
       </a>
       <!-- Live Status Badge -->
-      <span class="px-2 py-1 rounded-full bg-emerald-950/80 border border-emerald-600/60 text-emerald-400 font-mono text-[10px] font-bold flex items-center gap-1">
+      <span class="h-9 px-2.5 rounded-lg bg-emerald-950/80 border border-emerald-600/60 text-emerald-400 font-mono text-[10px] font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span id="badgeLiveDemoStatus">LIVE CLOUD & LOCAL</span>
+        <span id="badgeLiveDemoStatus">LIVE</span>
       </span>
     </div>
   </header>
@@ -105,10 +104,10 @@
   </div>
 
   <!-- Main Display Area: Dual Split or Single Screen -->
-  <main id="demoMainContainer" class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-1 bg-[#02050c] p-1 overflow-hidden">
+  <main id="demoMainContainer" class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-1 bg-[#02050c] p-1 overflow-hidden min-h-0">
     
     <!-- LEFT PANE: User / Citizen Emergency Reporting Dashboard -->
-    <div id="paneCitizen" class="demo-frame flex flex-col bg-[#070e1c] rounded-xl border border-slate-800 overflow-hidden relative">
+    <div id="paneCitizen" class="demo-frame flex flex-col bg-[#070e1c] rounded-xl border border-slate-800 overflow-hidden relative min-h-0 h-full">
       <div class="h-8 bg-[#091122] border-b border-slate-800 px-3 flex items-center justify-between text-xs shrink-0">
         <div class="flex items-center gap-2 font-black text-orange-400">
           <span>👤</span> <span>CITIZEN EMERGENCY REPORTING DASHBOARD</span>
@@ -118,21 +117,21 @@
           <a href="/user.html" target="_blank" class="text-slate-400 hover:text-white text-xs font-bold" title="Open full page">↗</a>
         </div>
       </div>
-      <iframe id="frameUser" src="/user.html" class="flex-1 w-full h-full border-none"></iframe>
+      <iframe id="frameUser" src="/user.html" class="flex-1 w-full h-full border-none min-h-0"></iframe>
     </div>
 
     <!-- RIGHT PANE: Admin Authority Command Center -->
-    <div id="paneAdmin" class="demo-frame flex flex-col bg-[#070e1c] rounded-xl border border-slate-800 overflow-hidden relative">
+    <div id="paneAdmin" class="demo-frame flex flex-col bg-[#070e1c] rounded-xl border border-slate-800 overflow-hidden relative min-h-0 h-full">
       <div class="h-8 bg-[#091122] border-b border-slate-800 px-3 flex items-center justify-between text-xs shrink-0">
         <div class="flex items-center gap-2 font-black text-red-400">
           <span>🚨</span> <span>FOREST AUTHORITY COMMAND CENTER (LIVE RADAR)</span>
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-[10px] font-mono text-emerald-400 hidden sm:inline">● Socket.IO Connected</span>
+          <span class="text-[10px] font-mono text-emerald-400 hidden sm:inline">● Live Sync Ready</span>
           <a href="/admin.html" target="_blank" class="text-slate-400 hover:text-white text-xs font-bold" title="Open full page">↗</a>
         </div>
       </div>
-      <iframe id="frameAdmin" src="/admin.html" class="flex-1 w-full h-full border-none"></iframe>
+      <iframe id="frameAdmin" src="/admin.html" class="flex-1 w-full h-full border-none min-h-0"></iframe>
     </div>
 
   </main>
@@ -166,15 +165,15 @@
 
     function setActiveTab(btn) {
       [btnViewSplit, btnViewUser, btnViewAdmin].forEach(b => {
-        b.className = 'demo-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1.5';
+        b.className = 'demo-tab-btn h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1 whitespace-nowrap';
       });
-      btn.className = 'demo-tab-btn px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center gap-1.5 bg-orange-600 text-white shadow-md';
+      btn.className = 'demo-tab-btn h-7 px-2.5 rounded-lg text-xs font-black transition flex items-center gap-1 bg-orange-600 text-white shadow-md whitespace-nowrap';
     }
 
     // Split Mode
     btnViewSplit.addEventListener('click', () => {
       setActiveTab(btnViewSplit);
-      container.className = 'flex-1 grid grid-cols-1 md:grid-cols-2 gap-1 bg-[#02050c] p-1 overflow-hidden';
+      container.className = 'flex-1 grid grid-cols-1 md:grid-cols-2 gap-1 bg-[#02050c] p-1 overflow-hidden min-h-0';
       paneCitizen.classList.remove('hidden');
       paneAdmin.classList.remove('hidden');
       notifyMapResize();
@@ -183,7 +182,7 @@
     // Citizen Only Mode
     btnViewUser.addEventListener('click', () => {
       setActiveTab(btnViewUser);
-      container.className = 'flex-1 flex flex-col bg-[#02050c] p-1 overflow-hidden';
+      container.className = 'flex-1 grid grid-cols-1 bg-[#02050c] p-1 overflow-hidden min-h-0';
       paneCitizen.classList.remove('hidden');
       paneAdmin.classList.add('hidden');
       notifyMapResize();
@@ -192,7 +191,7 @@
     // Admin Only Mode
     btnViewAdmin.addEventListener('click', () => {
       setActiveTab(btnViewAdmin);
-      container.className = 'flex-1 flex flex-col bg-[#02050c] p-1 overflow-hidden';
+      container.className = 'flex-1 grid grid-cols-1 bg-[#02050c] p-1 overflow-hidden min-h-0';
       paneCitizen.classList.add('hidden');
       paneAdmin.classList.remove('hidden');
       notifyMapResize();

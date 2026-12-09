@@ -82,9 +82,50 @@ async function fetchDatasets() {
   }
 }
 
-// 3. Socket.IO Real-Time Architecture (Section 21)
+// 3. Socket.IO Real-Time Architecture + BroadcastChannel & Resilient Polling Sync
 function initSocket() {
-  if (typeof io === 'undefined') return;
+  // Cross-tab & Dual-Split Demo immediate synchronization (works on localhost & Vercel)
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const bc = new BroadcastChannel('forestguard_live_sync');
+      bc.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'NEW_FIRE_ALERT' && ev.data.incident) {
+          handleNewFireAlert(ev.data.incident);
+        }
+      };
+    }
+  } catch (e) {}
+
+  // Resilient background live sync fallback: if socket is unavailable or disconnected (e.g. serverless hosting on Vercel),
+  // automatically checks /api/incidents every 3.5 seconds so mobile/cross-device submissions appear without refresh
+  setInterval(async () => {
+    if (!socket || !socket.connected) {
+      try {
+        const res = await fetch('/api/incidents');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.success && Array.isArray(data.incidents)) {
+            const currentIds = new Set(allIncidents.map(i => i.incidentId || i.id));
+            const newOnes = data.incidents.filter(i => !currentIds.has(i.incidentId || i.id));
+            if (newOnes.length > 0) {
+              console.log(`[LIVE SYNC FALLBACK] ${newOnes.length} new incident(s) detected`);
+              newOnes.forEach(newInc => handleNewFireAlert(newInc));
+            }
+          }
+        }
+      } catch (e) {}
+    }
+  }, 3500);
+
+  if (typeof io === 'undefined') {
+    const sysEl = document.getElementById('txtSystemOnline');
+    if (sysEl) {
+      sysEl.textContent = '● LIVE CLOUD SYNC';
+      sysEl.className = 'text-emerald-400 font-bold';
+    }
+    return;
+  }
+
   socket = io();
 
   socket.on('connect', () => {
@@ -116,27 +157,6 @@ function initSocket() {
     console.log('🚨 [SOCKET EVENT: new-fire-alert]', incident);
     handleNewFireAlert(incident);
   });
-
-  // Resilient background live sync fallback: if socket is disconnected (e.g. on serverless hosting like Vercel),
-  // automatically checks /api/incidents every 3.5 seconds so mobile submissions appear instantly without refresh
-  setInterval(async () => {
-    if (!socket || !socket.connected) {
-      try {
-        const res = await fetch('/api/incidents');
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.success && Array.isArray(data.incidents)) {
-            const currentIds = new Set(allIncidents.map(i => i.incidentId || i.id));
-            const newOnes = data.incidents.filter(i => !currentIds.has(i.incidentId || i.id));
-            if (newOnes.length > 0) {
-              console.log(`[LIVE SYNC FALLBACK] ${newOnes.length} new incident(s) detected`);
-              newOnes.forEach(newInc => handleNewFireAlert(newInc));
-            }
-          }
-        }
-      } catch (e) {}
-    }
-  }, 3500);
 
   // FIRE VERIFIED
   socket.on('fire_verified', (updated) => {
@@ -1122,6 +1142,31 @@ function showEmergencyBanner(incident) {
   }
 }
 
+function openAdminModal(modalEl) {
+  if (!modalEl) return;
+  document.body.classList.add('modal-open');
+  modalEl.classList.remove('hidden');
+}
+
+function closeAdminModal(modalEl) {
+  if (!modalEl) return;
+  modalEl.classList.add('hidden');
+  const dm = document.getElementById('dispatchModal');
+  const iim = document.getElementById('imageInspectorModal');
+  const aam = document.getElementById('adminAuthModal');
+  const isDm = dm && !dm.classList.contains('hidden');
+  const isIim = iim && !iim.classList.contains('hidden');
+  const isAam = aam && !aam.classList.contains('hidden');
+  if (!isDm && !isIim && !isAam) {
+    document.body.classList.remove('modal-open');
+    if (window.forestMapEngine) {
+      setTimeout(() => {
+        try { window.forestMapEngine.invalidateSize(); } catch (e) {}
+      }, 60);
+    }
+  }
+}
+
 // 10. UI Actions & Modals
 function initUIEvents() {
   // Dismiss Banner
@@ -1153,31 +1198,6 @@ function initUIEvents() {
       document.getElementById('audioLabel').textContent = audioMuted ? 'Audio Siren Muted' : 'Audio Siren Active';
     });
   }
-
-function openAdminModal(modalEl) {
-  if (!modalEl) return;
-  document.body.classList.add('modal-open');
-  modalEl.classList.remove('hidden');
-}
-
-function closeAdminModal(modalEl) {
-  if (!modalEl) return;
-  modalEl.classList.add('hidden');
-  const dm = document.getElementById('dispatchModal');
-  const iim = document.getElementById('imageInspectorModal');
-  const aam = document.getElementById('adminAuthModal');
-  const isDm = dm && !dm.classList.contains('hidden');
-  const isIim = iim && !iim.classList.contains('hidden');
-  const isAam = aam && !aam.classList.contains('hidden');
-  if (!isDm && !isIim && !isAam) {
-    document.body.classList.remove('modal-open');
-    if (window.forestMapEngine) {
-      setTimeout(() => {
-        try { window.forestMapEngine.invalidateSize(); } catch (e) {}
-      }, 60);
-    }
-  }
-}
 
   // Dispatch Response Modal (Section 14)
   const btnDisp = document.getElementById('btnDispatchAction');
