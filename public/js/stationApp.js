@@ -34,11 +34,42 @@ function initMap() {
     zoomControl: true
   });
 
-  L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+  const googleHybrid = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
     maxZoom: 20,
     subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
     attribution: 'Map & Imagery &copy; Google Maps'
-  }).addTo(stationMap);
+  });
+
+  const esriFallback = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Imagery &copy; Esri'
+  });
+
+  let tileErrCount = 0;
+  googleHybrid.on('tileerror', () => {
+    tileErrCount++;
+    if (tileErrCount >= 4 && stationMap && stationMap.hasLayer(googleHybrid)) {
+      stationMap.removeLayer(googleHybrid);
+      esriFallback.addTo(stationMap);
+    }
+  });
+  googleHybrid.addTo(stationMap);
+
+  try {
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (stationMap) stationMap.invalidateSize(false);
+      }).observe(el);
+    }
+  } catch (e) {}
+
+  window.addEventListener('resize', () => {
+    if (stationMap) stationMap.invalidateSize(false);
+  });
+
+  setTimeout(() => {
+    if (stationMap) stationMap.invalidateSize(false);
+  }, 250);
 
   // Add Station Marker
   const stnIcon = L.divIcon({
@@ -76,11 +107,17 @@ function handleIncomingDispatch(incident) {
   }
 
   // Populate UI
+  const distKm = incident.assignedStation?.distanceKm || incident.nearestStation?.distanceKm || 8.4;
+  const etaMin = incident.assignedStation?.etaMinutes || incident.nearestStation?.etaMinutes || 16;
   document.getElementById('stnIncidentId').textContent = incident.incidentId;
   document.getElementById('stnLocation').textContent = incident.forestName;
   document.getElementById('stnCoords').textContent = `${incident.latitude}, ${incident.longitude}`;
-  document.getElementById('stnDistance').textContent = `${incident.assignedStation?.distanceKm || 8.4} km`;
-  document.getElementById('stnEta').textContent = `${incident.assignedStation?.etaMinutes || 16} Minutes`;
+  document.getElementById('stnDistance').textContent = `${distKm} km`;
+  document.getElementById('stnEta').textContent = `${etaMin} Minutes`;
+  const liveDistEl = document.getElementById('stnLiveDist');
+  const liveEtaEl = document.getElementById('stnLiveEta');
+  if (liveDistEl) liveDistEl.textContent = `${distKm} km`;
+  if (liveEtaEl) liveEtaEl.textContent = `${etaMin} Min`;
   document.getElementById('stnSeverityBadge').textContent = incident.severity;
 
   // Draw fire marker & route on map

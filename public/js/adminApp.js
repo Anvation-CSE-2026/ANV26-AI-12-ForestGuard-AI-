@@ -19,13 +19,28 @@ let currentSpreadStepMinutes = 60;
 
 document.addEventListener('DOMContentLoaded', async () => {
   try { initAdminAuth(); } catch(e) { console.error('initAdminAuth error', e); }
-  try { await fetchIncidents(); } catch(e) { console.error('fetchIncidents error', e); }
-  try { await initMap(); } catch(e) { console.error('initMap error', e); }
-  try { await fetchDatasets(); } catch(e) { console.error('fetchDatasets error', e); }
-  try { initSocket(); } catch(e) { console.error('initSocket error', e); }
   try { initUIEvents(); } catch(e) { console.error('initUIEvents error', e); }
   try { initImageInspectorModal(); } catch(e) { console.error('initImageInspectorModal error', e); }
   try { initAdminMobileTabs(); } catch(e) { console.error('initAdminMobileTabs error', e); }
+  // Initialize map immediately in parallel with incident/dataset fetches so radar renders without cold-start delay
+  try {
+    await Promise.all([
+      initMap().catch(e => console.error('initMap error', e)),
+      fetchIncidents().catch(e => console.error('fetchIncidents error', e)),
+      fetchDatasets().catch(e => console.error('fetchDatasets error', e))
+    ]);
+    // Re-sync pins and focus once both map & incidents have settled
+    if (window.forestMapEngine && allIncidents && allIncidents.length > 0) {
+      allIncidents.forEach(inc => {
+        window.forestMapEngine.addFireMarker(inc, () => selectIncident(inc, false));
+      });
+      if (activeIncident) {
+        selectIncident(activeIncident, true);
+      }
+      setTimeout(() => window.forestMapEngine.invalidateSize(), 200);
+    }
+  } catch (e) { console.error('Admin startup error', e); }
+  try { initSocket(); } catch(e) { console.error('initSocket error', e); }
 });
 
 // 1. Initialize Map
@@ -126,6 +141,7 @@ function initSocket() {
     return;
   }
 
+  let hasConnectedOnce = false;
   socket = io();
 
   socket.on('connect', () => {
@@ -135,8 +151,11 @@ function initSocket() {
       sysEl.textContent = '● SYSTEM ONLINE';
       sysEl.className = 'text-emerald-400 font-bold';
     }
-    // Sync current alerts from existing API/database on connect & reconnect (Requirement H)
-    fetchIncidents();
+    // Sync on reconnect (avoid duplicate fetch on initial startup)
+    if (hasConnectedOnce) {
+      fetchIncidents();
+    }
+    hasConnectedOnce = true;
   });
 
   socket.on('disconnect', () => {
@@ -993,10 +1012,10 @@ function renderIncidentList() {
       const statusText = inc.status || 'UNDER REVIEW';
 
       card.innerHTML = `
-        <div class="flex items-center justify-between mb-1 gap-2">
-          <div class="flex items-center gap-1 min-w-0">
+        <div class="flex flex-wrap items-center justify-between mb-1 gap-1">
+          <div class="flex flex-wrap items-center gap-1 min-w-0">
             ${priorityBadge}
-            <span class="font-mono text-xs font-black text-sky-400 whitespace-nowrap">${inc.incidentId || 'FG-2026-1052'}</span>
+            <span class="font-mono text-[11px] font-black text-sky-400 whitespace-nowrap">${inc.incidentId || 'FG-2026-1052'}</span>
           </div>
           <div class="shrink-0">
             ${sevBadge}
@@ -1004,10 +1023,10 @@ function renderIncidentList() {
         </div>
         <div class="text-xs font-bold text-white truncate" title="${displayTitle}">${displayTitle}</div>
         ${showSubLocation ? `<div class="text-[10px] text-slate-400 truncate flex items-center gap-1 mt-0.5" title="${displayLocation}"><span class="text-slate-500 shrink-0">📍</span><span class="truncate">${displayLocation}</span></div>` : ''}
-        <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2 font-mono">
+        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] text-slate-400 mt-1.5 font-mono">
           <span class="whitespace-nowrap">AI: ${aiScore}%</span>
           <span class="whitespace-nowrap">Risk: ${riskScore}/100</span>
-          <span class="font-bold whitespace-nowrap ${isDispatched ? 'text-emerald-400' : (statusText === 'RESOLVED' ? 'text-emerald-400' : (isPriority ? 'text-red-400 font-black' : 'text-amber-400'))}">${statusText}</span>
+          <span class="font-bold truncate max-w-full ${isDispatched ? 'text-emerald-400' : (statusText === 'RESOLVED' ? 'text-emerald-400' : (isPriority ? 'text-red-400 font-black' : 'text-amber-400'))}">${statusText}</span>
         </div>
         <div class="flex items-center justify-end pt-1.5 mt-1.5 border-t border-slate-800/80">
           <button type="button" class="btn-cancel-alert px-2 py-0.5 rounded bg-red-950/70 hover:bg-red-800 border border-red-700/60 text-red-300 hover:text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm cursor-pointer whitespace-nowrap" data-id="${inc.incidentId || 'FG-2026-1052'}" title="Cancel alert">

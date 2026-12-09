@@ -96,16 +96,16 @@
       </div>
 
       <!-- Return to Home -->
-      <a href="/index.html" data-switch-to="home" class="h-9 px-2.5 sm:px-3 rounded-lg bg-[#091326] hover:bg-slate-800 border border-slate-700/80 hover:border-slate-600 text-xs font-bold text-slate-300 hover:text-white transition flex items-center justify-center gap-1 shadow-sm shrink-0 cursor-pointer" title="Return to Landing Page">
+      <a href="/index.html" data-switch-to="home" class="h-9 px-2 rounded-lg bg-[#091326] hover:bg-slate-800 border border-slate-700/80 hover:border-slate-600 text-xs font-bold text-slate-300 hover:text-white transition flex items-center justify-center gap-1 shadow-sm shrink-0 cursor-pointer" title="Return to Landing Page">
         <span>🏠</span>
-        <span class="hidden xl:inline whitespace-nowrap">Home</span>
+        <span class="hidden 2xl:inline whitespace-nowrap">Home</span>
       </a>
 
 
       <!-- Lock / Require Auth -->
-      <button id="btnAdminLogout" type="button" class="h-9 px-2.5 sm:px-3 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-700/70 hover:border-red-500 text-xs font-bold text-red-300 hover:text-white transition flex items-center justify-center gap-1 shadow-sm shrink-0 cursor-pointer" title="Lock Command Center & Require Authorization">
+      <button id="btnAdminLogout" type="button" class="h-9 px-2 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-700/70 hover:border-red-500 text-xs font-bold text-red-300 hover:text-white transition flex items-center justify-center gap-1 shadow-sm shrink-0 cursor-pointer" title="Lock Command Center & Require Authorization">
         <span>🔒</span>
-        <span class="hidden xl:inline whitespace-nowrap">Lock</span>
+        <span class="hidden 2xl:inline whitespace-nowrap">Lock</span>
       </button>
     </div>
   </header>
@@ -135,16 +135,16 @@
     
     <!-- LEFT: Incident List (Compact Col 3/2) -->
     <section id="adminColIncidents" class="admin-mob-panel md:col-span-3 xl:col-span-2 border-r border-slate-800/80 bg-[#070e1c] flex flex-col h-full min-h-0 overflow-hidden">
-      <div class="p-3 border-b border-slate-800 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-1.5">
-          <span class="text-xs font-black uppercase tracking-wider text-slate-300">INCIDENT QUEUE</span>
-          <span id="badgeIncidentCount" class="text-[10px] font-black px-1.5 py-0.2 rounded-full bg-red-950 text-red-400 border border-red-700/60">SYNCING...</span>
+      <div class="p-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-[11px] font-black uppercase tracking-wider text-slate-300 whitespace-nowrap">INCIDENTS</span>
+          <span id="badgeIncidentCount" class="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-red-950 text-red-400 border border-red-700/60 whitespace-nowrap">SYNCING...</span>
         </div>
-        <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
-          <button id="btnRefreshAdminQueue" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition flex items-center gap-1 text-[10px] font-bold border border-slate-700 cursor-pointer" title="Refresh Incident Queue">
+        <div class="flex items-center gap-1.5 text-[10px] font-mono text-slate-400 shrink-0">
+          <button id="btnRefreshAdminQueue" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition flex items-center gap-1 text-[10px] font-bold border border-slate-700 cursor-pointer whitespace-nowrap" title="Refresh Incident Queue">
             <span id="iconRefreshAdminQueue">🔄</span> <span>Refresh</span>
           </button>
-          <span>Sort: Newest</span>
+          <span class="hidden 2xl:inline whitespace-nowrap">Sort: Newest</span>
         </div>
       </div>
 

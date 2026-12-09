@@ -67,10 +67,10 @@
     const isDemo = current === 'demo';
 
     dock.innerHTML = `
-      <!-- Port Indicator -->
+      <!-- Environment / Port Indicator -->
       <div class="hidden sm:flex items-center gap-1 px-2 py-0.5 text-[10px] font-black uppercase text-amber-400 tracking-wider">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>PORT 8119:</span>
+        <span>${isLocal ? 'PORT 8119:' : 'LIVE CLOUD:'}</span>
       </div>
 
       <!-- User/Citizen Switch Button -->

@@ -528,14 +528,45 @@ function renderUserMapOverlays(lat, lng) {
   ]);
 }
 
-function updateLocationReadouts(lat, lng, customForestName = null) {
+function updateLocationReadouts(lat, lng, customForestName = null, customDistrict = null, customState = null) {
   currentCoords = { lat: parseFloat(lat.toFixed(4)), lng: parseFloat(lng.toFixed(4)) };
 
   // Nearest Forest & Region lookup
   if (customForestName) {
     currentForest = customForestName;
-    if (customForestName.toLowerCase().includes('kssem') || customForestName.toLowerCase().includes('kseam') || customForestName.toLowerCase().includes('dsatm') || customForestName.toLowerCase().includes('kanakapura')) {
+    const lowerName = customForestName.toLowerCase();
+    if (customDistrict) {
+      currentDistrict = customDistrict;
+    } else if (lowerName.includes('kssem') || lowerName.includes('kseam') || lowerName.includes('dsatm') || lowerName.includes('kanakapura') || lowerName.includes('bengaluru') || lowerName.includes('bangalore') || lowerName.includes('bannerghatta')) {
       currentDistrict = 'Bengaluru Urban';
+    } else if (lowerName.includes('mysur') || lowerName.includes('mysor')) {
+      currentDistrict = 'Mysuru';
+    } else if (lowerName.includes('wayanad') || lowerName.includes('bathery')) {
+      currentDistrict = 'Wayanad';
+    } else if (lowerName.includes('nagarhole') || lowerName.includes('kodagu') || lowerName.includes('coorg')) {
+      currentDistrict = 'Kodagu';
+    } else if (lowerName.includes('corbett') || lowerName.includes('nainital') || lowerName.includes('ramnagar')) {
+      currentDistrict = 'Nainital';
+    } else if (lowerName.includes('kanha') || lowerName.includes('mandla')) {
+      currentDistrict = 'Mandla';
+    } else if (lowerName.includes('bandipur') || lowerName.includes('gundlupet') || lowerName.includes('chamarajanagar')) {
+      currentDistrict = 'Chamarajanagar';
+    } else {
+      const parts = customForestName.split(',').map(s => s.trim()).filter(Boolean);
+      currentDistrict = parts.length >= 2 ? parts[1] : currentDistrict;
+    }
+
+    if (customState) {
+      currentState = customState;
+    } else if (lowerName.includes('wayanad') || lowerName.includes('kerala')) {
+      currentState = 'Kerala';
+    } else if (lowerName.includes('corbett') || lowerName.includes('uttarakhand')) {
+      currentState = 'Uttarakhand';
+    } else if (lowerName.includes('kanha') || lowerName.includes('madhya pradesh')) {
+      currentState = 'Madhya Pradesh';
+    } else if (lowerName.includes('kaziranga') || lowerName.includes('assam')) {
+      currentState = 'Assam';
+    } else if (lowerName.includes('karnataka') || lowerName.includes('bengaluru') || lowerName.includes('mysur') || lowerName.includes('mysor') || lowerName.includes('bandipur')) {
       currentState = 'Karnataka';
     }
   } else if (lat > 12.75 && lat < 13.15 && lng > 77.40 && lng < 77.75) {
@@ -987,7 +1018,7 @@ function initLocationAutocomplete() {
     }
 
     // Update location readouts & form default hint (invokes renderUserMapOverlays to draw circles, station, water, routes, and computes userSectorBounds)
-    updateLocationReadouts(lat, lng, item.name);
+    updateLocationReadouts(lat, lng, item.name, item.district || null, item.state || null);
 
     // Restore sector default zoom so BOTH the fire location, nearby fire station, and waterbody are in view!
     restoreUserDefaultZoom();

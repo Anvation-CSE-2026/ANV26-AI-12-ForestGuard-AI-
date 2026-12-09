@@ -164,13 +164,18 @@
 
   <script>
     async function loadStats() {
-      const res = await fetch('/api/stats');
-      const data = await res.json();
-      if (data.success && data.stats) {
-        document.getElementById('statFiresToday').textContent = data.stats.firesToday;
-        document.getElementById('statCritical').textContent = data.stats.criticalFires;
-        document.getElementById('statResolved').textContent = data.stats.resolvedFires;
-        document.getElementById('statEta').textContent = `${data.stats.avgResponseTimeMin} Min`;
+      try {
+        const res = await fetch('/api/stats');
+        const data = await res.json();
+        if (data.success && data.stats) {
+          const firesCount = data.stats.firesToday ?? data.stats.alertsToday ?? data.stats.activeFires ?? 0;
+          document.getElementById('statFiresToday').textContent = firesCount;
+          document.getElementById('statCritical').textContent = data.stats.criticalFires ?? 0;
+          document.getElementById('statResolved').textContent = data.stats.resolvedFires ?? 0;
+          document.getElementById('statEta').textContent = `${data.stats.avgResponseTimeMin ?? 16} Min`;
+        }
+      } catch (e) {
+        console.warn('Analytics stats fetch error:', e);
       }
     }
     loadStats();

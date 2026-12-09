@@ -146,19 +146,64 @@ class ForestGuardMapEngine {
       });
     }
 
-    // High-resolution Google Hybrid Satellite & Roads Tiles with building-level zoom (maxZoom 21)
+    // High-resolution Google Satellite, Terrain & Hybrid Tiles with building-level zoom (maxZoom 21)
     this.googleHybridLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
       maxZoom: 21,
       maxNativeZoom: 20,
       subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
       attribution: 'Map & Imagery &copy; Google Maps'
-    }).addTo(this.map);
+    });
+
+    this.googleSatelliteLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+      maxZoom: 21,
+      maxNativeZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: 'Satellite &copy; Google Maps'
+    });
+
+    this.googleTerrainLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', {
+      maxZoom: 20,
+      maxNativeZoom: 19,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: 'Terrain &copy; Google Maps'
+    });
 
     this.darkTacticalLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
       maxZoom: 20,
       subdomains: 'abcd',
       attribution: '&copy; CartoDB & OSM'
     });
+
+    // Resilient Esri World Imagery fallback when Google tile servers are blocked by VPN / firewall
+    this.esriSatelliteFallback = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Imagery &copy; Esri'
+    });
+
+    this.activeBaseLayer = this.googleHybridLayer;
+    this.googleTileErrors = 0;
+    this.hasActivatedFallbackTiles = false;
+
+    const attachFallbackGuard = (layer) => {
+      layer.on('tileerror', () => {
+        this.googleTileErrors++;
+        if (this.googleTileErrors >= 4 && !this.hasActivatedFallbackTiles && this.map) {
+          this.hasActivatedFallbackTiles = true;
+          console.warn('[MAP ENGINE] Google tile server blocked or unavailable (e.g. VPN); switching to Esri Satellite imagery.');
+          [this.googleHybridLayer, this.googleSatelliteLayer, this.googleTerrainLayer].forEach(l => {
+            if (this.map.hasLayer(l)) this.map.removeLayer(l);
+          });
+          this.esriSatelliteFallback.addTo(this.map);
+          this.activeBaseLayer = this.esriSatelliteFallback;
+        }
+      });
+    };
+
+    attachFallbackGuard(this.googleHybridLayer);
+    attachFallbackGuard(this.googleSatelliteLayer);
+    attachFallbackGuard(this.googleTerrainLayer);
+
+    this.activeBaseLayer.addTo(this.map);
 
     // Small Buttons on Leaflet tool rack for Default Sector Zoom (🎯) & Deep Zoom (🔬)
     try {
@@ -185,6 +230,18 @@ class ForestGuardMapEngine {
       zoomControlRack.addTo(this.map);
     } catch(e) {}
 
+    // Automatically recalculate Leaflet tiles whenever the map container changes dimensions
+    try {
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (this.map && el.offsetWidth > 0 && el.offsetHeight > 0) {
+            this.map.invalidateSize(false);
+          }
+        });
+        ro.observe(el);
+      }
+    } catch (e) {}
+
     // Invalidate map size after DOM layout settles to prevent tile overlap / grey corners
     setTimeout(() => {
       this.invalidateSize();
@@ -192,6 +249,7 @@ class ForestGuardMapEngine {
   }
 
   setTileLayer(type) {
+    if (!this.map) return;
     if (this.mode === 'google-api') {
       if (this.map.setMapTypeId) {
         if (type === 'satellite') this.map.setMapTypeId('satellite');
@@ -200,12 +258,32 @@ class ForestGuardMapEngine {
         else this.map.setMapTypeId('hybrid');
       }
     } else {
+      const allBase = [
+        this.googleHybridLayer,
+        this.googleSatelliteLayer,
+        this.googleTerrainLayer,
+        this.darkTacticalLayer,
+        this.esriSatelliteFallback
+      ].filter(Boolean);
+      allBase.forEach(l => {
+        if (this.map.hasLayer(l)) this.map.removeLayer(l);
+      });
+
       if (type === 'dark') {
-        this.map.removeLayer(this.googleHybridLayer);
         this.darkTacticalLayer.addTo(this.map);
+        this.activeBaseLayer = this.darkTacticalLayer;
+      } else if (this.hasActivatedFallbackTiles) {
+        this.esriSatelliteFallback.addTo(this.map);
+        this.activeBaseLayer = this.esriSatelliteFallback;
+      } else if (type === 'satellite') {
+        this.googleSatelliteLayer.addTo(this.map);
+        this.activeBaseLayer = this.googleSatelliteLayer;
+      } else if (type === 'terrain') {
+        this.googleTerrainLayer.addTo(this.map);
+        this.activeBaseLayer = this.googleTerrainLayer;
       } else {
-        this.map.removeLayer(this.darkTacticalLayer);
         this.googleHybridLayer.addTo(this.map);
+        this.activeBaseLayer = this.googleHybridLayer;
       }
     }
   }

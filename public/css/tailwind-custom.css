@@ -301,6 +301,12 @@ body.view-mode-mobile #adminMobileBottomNav {
   display: flex !important;
 }
 
+/* Hide floating dashboard switcher when Mobile Mode bottom navigation is active so it never occludes bottom nav tabs */
+.view-mode-mobile #universalDashboardSwitcher,
+body.view-mode-mobile #universalDashboardSwitcher {
+  display: none !important;
+}
+
 .view-mode-mobile #adminFooterTimeline,
 body.view-mode-mobile #adminFooterTimeline {
   display: none !important;
@@ -374,7 +380,7 @@ body.view-mode-mobile #adminLiveMap {
 /* ------------------------------------------------------------------------- */
 .view-mode-desktop #adminMobileBottomNav,
 body.view-mode-desktop #adminMobileBottomNav,
-#adminMobileBottomNav:not(.force-show) {
+html:not(.view-mode-mobile) #adminMobileBottomNav {
   display: none !important;
 }
 
@@ -409,7 +415,7 @@ body.view-mode-mobile main.user-main-container {
 
 .view-mode-desktop #userMobileBottomNav,
 body.view-mode-desktop #userMobileBottomNav,
-#userMobileBottomNav:not(.force-show) {
+html:not(.view-mode-mobile) #userMobileBottomNav {
   display: none !important;
 }
 
